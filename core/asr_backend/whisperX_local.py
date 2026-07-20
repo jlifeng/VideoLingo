@@ -53,27 +53,20 @@ def _has_complete_hf_snapshot(cache_root, repo_id):
 
 @except_handler("failed to check hf mirror", default_return=None)
 def check_hf_mirror():
-    mirrors = {'Official': 'huggingface.co', 'Mirror': 'hf-mirror.com'}
-    fastest_url = f"https://{mirrors['Official']}"
-    best_time = float('inf')
+    import requests as _requests
+    mirrors = {'Official': 'https://huggingface.co', 'Mirror': 'https://hf-mirror.com'}
     rprint("[cyan]🔍 Checking HuggingFace mirrors...[/cyan]")
-    for name, domain in mirrors.items():
-        if os.name == 'nt':
-            cmd = ['ping', '-n', '1', '-w', '3000', domain]
-        else:
-            cmd = ['ping', '-c', '1', '-W', '3', domain]
-        start = time.time()
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        response_time = time.time() - start
-        if result.returncode == 0:
-            if response_time < best_time:
-                best_time = response_time
-                fastest_url = f"https://{domain}"
-            rprint(f"[green]✓ {name}:[/green] {response_time:.2f}s")
-    if best_time == float('inf'):
-        rprint("[yellow]⚠️ All mirrors failed, using default[/yellow]")
-    rprint(f"[cyan]🚀 Selected mirror:[/cyan] {fastest_url} ({best_time:.2f}s)")
-    return fastest_url
+    for name, url in mirrors.items():
+        try:
+            r = _requests.head(f"{url}/api/models", timeout=5, allow_redirects=True)
+            if r.status_code < 400:
+                rprint(f"[green]✓ {name}:[/green] {url}")
+                rprint(f"[cyan]🚀 Selected mirror:[/cyan] {url}")
+                return url
+        except Exception:
+            rprint(f"[yellow]✗ {name}:[/yellow] {url} - unreachable")
+    rprint("[yellow]⚠️ All mirrors failed, using default[/yellow]")
+    return "https://huggingface.co"
 
 @except_handler("WhisperX processing error:")
 def transcribe_audio(raw_audio_file, vocal_audio_file, start, end):

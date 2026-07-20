@@ -37,12 +37,18 @@ def download_video_ytdlp(url, save_path='output', resolution='1080'):
         'writethumbnail': True,
         'merge_output_format': 'mp4',
         'postprocessors': [{'key': 'FFmpegThumbnailsConvertor', 'format': 'jpg'}],
+        'remote_components': ['ejs:github'],
     }
 
     # Read Youtube Cookie File
     cookies_path = load_key("youtube.cookies_path")
-    if os.path.exists(cookies_path):
+    if cookies_path and os.path.exists(cookies_path):
         ydl_opts["cookiefile"] = str(cookies_path)
+    else:
+        # Try extracting cookies directly from browser
+        cookies_browser = load_key("youtube.cookies_browser")
+        if cookies_browser:
+            ydl_opts["cookiesfrombrowser"] = (cookies_browser,)
 
     # Get YoutubeDL class after updating
     YoutubeDL = update_ytdlp()

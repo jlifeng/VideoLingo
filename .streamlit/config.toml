@@ -1,6 +1,7 @@
 [server]
 maxUploadSize = 4096
 fileWatcherType = "none"
+port = 8688
 
 [client]
 toolbarMode = "viewer"

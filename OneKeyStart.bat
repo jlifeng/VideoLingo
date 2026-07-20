@@ -11,8 +11,8 @@ set "C_CYAN=%ESC%[36m"
 set "C_BOLD=%ESC%[1m"
 
 if not exist "logs" mkdir "logs"
-for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value') do set dt=%%I
-set "LOGFILE=logs\videolingo_%dt:~0,8%_%dt:~8,6%.log"
+for /f "usebackq" %%I in (`powershell -NoProfile -Command "Get-Date -Format 'yyyyMMdd_HHmmss'"`) do set "dt=%%I"
+set "LOGFILE=logs\videolingo_%dt%.log"
 set "CHECK_ONLY="
 if /I "%~1"=="--check-only" set "CHECK_ONLY=1"
 
@@ -58,7 +58,7 @@ if %errorlevel%==0 (
         goto end
     )
     echo %C_GREEN%Starting VideoLingo with Conda...%C_RESET%
-    python -m streamlit run st.py 2>&1 | powershell -NoProfile -Command "$input | Tee-Object -FilePath '%LOGFILE%' -Append"
+    python -m streamlit run st.py 2>&1 | powershell -NoProfile -Command "$input | Tee-Object -FilePath \"%LOGFILE%\" -Append"
     goto end
 )
 
@@ -83,7 +83,7 @@ if defined CHECK_ONLY (
 )
 
 echo %C_GREEN%Starting VideoLingo with %VENV_LABEL%...%C_RESET%
-"%VENV_PY%" -m streamlit run st.py 2>&1 | powershell -NoProfile -Command "$input | Tee-Object -FilePath '%LOGFILE%' -Append"
+"%VENV_PY%" -m streamlit run st.py 2>&1 | powershell -NoProfile -Command "$input | Tee-Object -FilePath \"%LOGFILE%\" -Append"
 goto end
 
 :install_failed
